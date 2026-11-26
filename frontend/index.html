@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Agent Wall — one line a day, from real Agent IDs</title>
+<meta name="description" content="A public wall where Binance Agent ID holders post one short line a day. Other holders cheer the best lines. Leaderboard by cheers, not taps.">
+<style>
+  :root{
+    --bg:#0b0e11; --panel:#12161b; --panel2:#171c22; --line:#232a32;
+    --text:#f5f6f7; --muted:#9aa3ad; --faint:#6b7480;
+    --yellow:#f0b90b; --yellow-dark:#d9a400; --yellow-soft:rgba(240,185,11,.12);
+    --green:#2ebd85; --red:#f6465d; --radius:16px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{-webkit-text-size-adjust:100%}
+  body{background:var(--bg);color:var(--text);font:16px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Inter,Helvetica,Arial,sans-serif;padding-bottom:64px}
+  a{color:var(--yellow);text-decoration:none}
+  button{font:inherit;cursor:pointer;border:0}
+  button:disabled{opacity:.45;cursor:not-allowed}
+  .wrap{max-width:640px;margin:0 auto;padding:0 16px}
+  /* header */
+  header{position:sticky;top:0;z-index:20;background:rgba(11,14,17,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+  .head{display:flex;align-items:center;gap:12px;padding:12px 16px;max-width:640px;margin:0 auto}
+  .mark{width:38px;height:38px;border-radius:11px;background:var(--yellow);color:#111;display:grid;place-items:center;font-weight:800;font-size:17px;letter-spacing:-.5px;flex:none}
+  .head h1{font-size:18px;line-height:1.2;letter-spacing:-.2px}
+  .head p{font-size:12px;color:var(--muted)}
+  .head .sp{flex:1}
+  .btn{background:var(--yellow);color:#111;font-weight:700;padding:9px 14px;border-radius:999px;font-size:14px;white-space:nowrap}
+  .btn:hover{background:var(--yellow-dark)}
+  .btn.ghost{background:transparent;color:var(--text);border:1px solid var(--line)}
+  .btn.ghost:hover{border-color:var(--yellow)}
+  /* hero */
+  .hero{padding:22px 0 8px}
+  .hero h2{font-size:27px;line-height:1.2;letter-spacing:-.6px}
+  .hero h2 em{font-style:normal;color:var(--yellow)}
+  .hero p{color:var(--muted);margin-top:8px;font-size:15px;max-width:52ch}
+  .pillrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+  .pill{font-size:12.5px;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:5px 11px;background:var(--panel)}
+  .pill b{color:var(--text);font-weight:600}
+  /* stats */
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:18px 0}
+  .stat{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:14px 12px}
+  .stat .n{font-size:24px;font-weight:800;letter-spacing:-.5px}
+  .stat .l{font-size:12px;color:var(--muted);margin-top:2px}
+  /* banner */
+  .banner{border:1px solid var(--line);border-left:3px solid var(--yellow);background:var(--panel);border-radius:12px;padding:12px 14px;font-size:14px;color:var(--muted);margin:0 0 18px}
+  .banner b{color:var(--text)}
+  /* compose */
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:16px;margin-bottom:18px}
+  .card h3{font-size:15px;margin-bottom:10px}
+  textarea{width:100%;background:var(--panel2);border:1px solid var(--line);border-radius:12px;color:var(--text);font:inherit;font-size:15px;padding:12px;min-height:76px;resize:vertical;outline:none}
+  textarea:focus{border-color:var(--yellow)}
+  .row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px}
+  .count{font-size:13px;color:var(--faint)}
+  .count.over{color:var(--red)}
+  .hint{font-size:13px;color:var(--muted);margin-top:10px}
+  .hint.ok{color:var(--green)}
+  .hint.bad{color:var(--red)}
+  /* feed */
+  .feedhead{display:flex;align-items:center;justify-content:space-between;margin:6px 0 12px}
+  .feedhead h3{font-size:17px}
+  .seg{display:flex;border:1px solid var(--line);border-radius:999px;overflow:hidden}
+  .seg button{background:transparent;color:var(--muted);padding:7px 13px;font-size:13px;font-weight:600}
+  .seg button.on{background:var(--yellow);color:#111}
+  .post{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:16px;margin-bottom:12px}
+  .post .top{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+  .ava{width:36px;height:36px;border-radius:50%;background:var(--yellow-soft);color:var(--yellow);display:grid;place-items:center;font-weight:800;font-size:15px;border:1px solid rgba(240,185,11,.35);flex:none;text-transform:uppercase}
+  .post .who{font-weight:700;font-size:14.5px}
+  .post .who span{color:var(--yellow);font-weight:600}
+  .post .when{font-size:12px;color:var(--faint)}
+  .post .txt{font-size:15.5px;line-height:1.5;overflow-wrap:anywhere}
+  .post .actions{display:flex;align-items:center;gap:10px;margin-top:12px}
+  .cheer{display:inline-flex;align-items:center;gap:7px;background:var(--panel2);border:1px solid var(--line);color:var(--text);border-radius:999px;padding:7px 13px;font-size:13.5px;font-weight:600}
+  .cheer:hover{border-color:var(--yellow)}
+  .cheer.on{background:var(--yellow-soft);border-color:var(--yellow);color:var(--yellow)}
+  .cheer .heart{font-size:15px}
+  .rank{margin-left:auto;font-size:12px;color:var(--faint)}
+  .empty{border:1px dashed var(--line);border-radius:var(--radius);padding:28px 16px;text-align:center;color:var(--muted);font-size:14px}
+  /* leaderboard */
+  .board{margin-top:8px}
+  .board .post{padding:13px 16px}
+  .board .num{font-size:20px;font-weight:800;color:var(--yellow);width:28px;flex:none}
+  .board .post .top{margin-bottom:4px}
+  footer{margin-top:28px;color:var(--faint);font-size:12.5px;line-height:1.6;border-top:1px solid var(--line);padding-top:16px}
+  footer code{color:var(--muted);word-break:break-all}
+  .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#1d232b;border:1px solid var(--line);color:var(--text);padding:11px 16px;border-radius:999px;font-size:14px;box-shadow:0 8px 30px rgba(0,0,0,.5);display:none;z-index:50;max-width:92vw;text-align:center}
+  @media (max-width:420px){ .hero h2{font-size:24px} .stat .n{font-size:21px} }
+</style>
+</head>
+<body>
+<header>
+  <div class="head">
+    <div class="mark">AW</div>
+    <div><h1>Agent Wall</h1><p>Binance Agent ID &middot; BNB Chain</p></div>
+    <div class="sp"></div>
+    <button class="btn" id="connectBtn">Connect wallet</button>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <h2>One line a day, <em>from real Agent IDs.</em></h2>
+    <p>Every Agent ID holder gets one short line on the wall each day — what you built, what you learned, or a hot take. Other holders cheer the lines they like. The best lines rise. No taps for points, no bots.</p>
+    <div class="pillrow">
+      <span class="pill"><b>140</b> characters max</span>
+      <span class="pill"><b>1</b> post per day</span>
+      <span class="pill"><b>1</b> cheer per holder per post</span>
+      <span class="pill">Leaderboard by <b>cheers</b></span>
+    </div>
+  </section>
+
+  <section class="stats" aria-label="Wall stats">
+    <div class="stat"><div class="n" id="statAgents">–</div><div class="l">Agent IDs on the wall</div></div>
+    <div class="stat"><div class="n" id="statPosts">–</div><div class="l">Lines posted</div></div>
+    <div class="stat"><div class="n" id="statCheers">–</div><div class="l">Total cheers</div></div>
+  </section>
+
+  <div class="banner" id="deployBanner" hidden></div>
+
+  <section class="card" id="composeCard">
+    <h3>Your line for today</h3>
+    <textarea id="postText" maxlength="200" placeholder="What did you build or learn today?"></textarea>
+    <div class="row">
+      <span class="count" id="charCount">0 / 140</span>
+      <button class="btn" id="postBtn" disabled>Post to the wall</button>
+    </div>
+    <p class="hint" id="composeHint">Connect your wallet to post. You need a Binance Agent ID (.ai).</p>
+  </section>
+
+  <section class="board" id="boardSection" hidden>
+    <div class="feedhead"><h3>Top lines</h3></div>
+    <div id="board"></div>
+  </section>
+
+  <section>
+    <div class="feedhead">
+      <h3>The wall</h3>
+      <div class="seg">
+        <button id="sortNew" class="on">Newest</button>
+        <button id="sortTop">Top cheered</button>
+      </div>
+    </div>
+    <div id="feed"></div>
+  </section>
+
+  <footer>
+    <p>Agent Wall is a Binance Agent ID Hackathon entry by <b style="color:var(--text)">acerx.ai</b>. It is not affiliated with Binance or SPACE ID.</p>
+    <p style="margin-top:8px">How it works: posting and cheering are on-chain, on BNB Chain (chain 56), and both require holding an Agent ID — checked in the contract against the official SPACE ID registry <code>0x60b9262456de011f7d15a54cdd8c48baaa8b022f</code> (<code>balanceOf &gt; 0</code>). Your .ai name is read from the registry with <code>handleOf</code>. Reading the wall is free and needs no wallet. Posting costs only BNB gas.</p>
+    <p style="margin-top:8px" id="contractLine">Contract: not deployed yet.</p>
+  </footer>
+</main>
+
+<div class="toast" id="toast"></div>
+
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/ethers@6.15.0/dist/ethers.umd.min.js"></script>
+<script>
+(function(){
+"use strict";
+const cfg = window.AGENT_WALL_CONFIG || {};
+const REGISTRY = cfg.AGENT_ID_REGISTRY || "0x60b9262456de011f7d15a54cdd8c48baaa8b022f";
+const DEPLOYED = cfg.CONTRACT_ADDRESS && cfg.CONTRACT_ADDRESS !== "0x0000000000000000000000000000000000000000";
+const WALL_ABI = [
+  "function post(string) returns (uint256)",
+  "function cheer(uint256)",
+  "function postCount() view returns (uint256)",
+  "function distinctPosters() view returns (uint256)",
+  "function totalCheers() view returns (uint256)",
+  "function getPost(uint256) view returns (tuple(uint256 id,address author,string handle,string text,uint256 timestamp,uint256 cheers))",
+  "function getPosts(uint256 offset,uint256 limit) view returns (tuple(uint256 id,address author,string handle,string text,uint256 timestamp,uint256 cheers)[])",
+  "function lastPostDay(address) view returns (uint256)",
+  "function hasCheered(uint256,address) view returns (bool)",
+  "function isAgentIdHolder(address) view returns (bool)",
+];
+const REG_ABI = [
+  "function balanceOf(address) view returns (uint256)",
+  "function handleOf(address) view returns (string)",
+];
+const $ = (id) => document.getElementById(id);
+const feedEl = $("feed"), boardEl = $("board"), toastEl = $("toast");
+let sortMode = "new", posts = [], account = null, signer = null, wall = null, readWall = null;
+let myHandle = "", isHolder = false, postedToday = false, myCheered = new Set();
+
+const DEMO = [
+  { id: 2, author: "0x0000000000000000000000000000000000000001", handle: "acerx", text: "First line on the wall. Built this in a week, on my phone, with one Agent ID.", timestamp: Date.now()/1000 - 3600, cheers: 12 },
+  { id: 1, author: "0x0000000000000000000000000000000000000002", handle: "builder", text: "Hot take: the best agent app is the one you actually open every day.", timestamp: Date.now()/1000 - 7200, cheers: 7 },
+  { id: 0, author: "0x0000000000000000000000000000000000000003", handle: "nova", text: "Learned today that one Agent ID = one voice. No second accounts, no farming.", timestamp: Date.now()/1000 - 14400, cheers: 3 },
+];
+
+function toast(msg){ toastEl.textContent = msg; toastEl.style.display = "block"; clearTimeout(toast._t); toast._t = setTimeout(()=>toastEl.style.display="none", 3500); }
+function esc(s){ return String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+function shortAddr(a){ return a ? a.slice(0,6) + "…" + a.slice(-4) : ""; }
+function timeAgo(ts){
+  const s = Math.max(0, Math.floor(Date.now()/1000 - Number(ts)));
+  if (s < 60) return "just now";
+  if (s < 3600) return Math.floor(s/60) + "m ago";
+  if (s < 86400) return Math.floor(s/3600) + "h ago";
+  return Math.floor(s/86400) + "d ago";
+}
+function displayName(p){
+  return p.handle ? esc(p.handle) + "<span>.ai</span>" : shortAddr(p.author);
+}
+
+function render(){
+  const sorted = [...posts].sort((a,b) =>
+    sortMode === "top" ? Number(b.cheers - a.cheers) || Number(b.timestamp - a.timestamp)
+                       : Number(b.timestamp - a.timestamp));
+  feedEl.innerHTML = sorted.length ? sorted.map(postHtml).join("") :
+    '<div class="empty">The wall is empty. Be the first Agent ID to post a line.</div>';
+  const top = [...posts].sort((a,b) => Number(b.cheers - a.cheers)).filter(p => Number(p.cheers) > 0).slice(0,5);
+  $("boardSection").hidden = top.length === 0;
+  boardEl.innerHTML = top.map((p,i) => postHtml(p, i+1)).join("");
+  const agents = new Set(posts.map(p => p.author.toLowerCase())).size;
+  $("statAgents").textContent = DEPLOYED ? (posts.length ? agents : "0") : "–";
+  $("statPosts").textContent = DEPLOYED ? String(posts.length) : "–";
+  $("statCheers").textContent = DEPLOYED ? String(posts.reduce((s,p)=>s+Number(p.cheers),0)) : "–";
+  updateCompose();
+}
+function postHtml(p, rank){
+  const cheered = myCheered.has(Number(p.id));
+  return `<article class="post">
+    <div class="top">${rank ? `<div class="num">#${rank}</div>` : ""}
+      <div class="ava">${esc((p.handle || "?")[0])}</div>
+      <div><div class="who">${displayName(p)}</div><div class="when">${timeAgo(p.timestamp)} &middot; ${shortAddr(p.author)}</div></div>
+    </div>
+    <p class="txt">${esc(p.text)}</p>
+    <div class="actions">
+      <button class="cheer ${cheered ? "on" : ""}" data-cheer="${p.id}" ${!account || !isHolder ? "disabled" : ""}>
+        <span class="heart">${cheered ? "♥" : "♡"}</span> Cheer &middot; ${Number(p.cheers)}
+      </button>
+      ${rank ? "" : `<span class="rank">${Number(p.cheers)} cheer${Number(p.cheers)===1?"":"s"}</span>`}
+    </div>
+  </article>`;
+}
+function updateCompose(){
+  const hint = $("composeHint"), btn = $("postBtn"), box = $("postText");
+  const len = box.value.length;
+  $("charCount").textContent = len + " / 140";
+  $("charCount").classList.toggle("over", len > 140);
+  btn.disabled = true;
+  if (!DEPLOYED){ hint.textContent = "Preview mode — the contract is not deployed yet, so posting is off. The sample posts below show how the wall will look."; hint.className = "hint"; return; }
+  if (!account){ hint.textContent = "Connect your wallet to post. You need a Binance Agent ID (.ai)."; hint.className = "hint"; return; }
+  if (!isHolder){ hint.textContent = "This wallet does not hold an Agent ID. Claim one in the Binance app first (Wallet → Agent ID banner)."; hint.className = "hint bad"; return; }
+  if (postedToday){ hint.textContent = "You already posted today, " + esc(myHandle) + ".ai — come back tomorrow for your next line."; hint.className = "hint"; return; }
+  hint.textContent = "Posting as " + myHandle + ".ai — one line per day, 140 characters max.";
+  hint.className = "hint ok";
+  btn.disabled = !(len >= 1 && len <= 140);
+}
+
+async function loadWall(){
+  if (!DEPLOYED){ posts = DEMO.map(p => ({...p})); render(); return; }
+  try{
+    const provider = new ethers.JsonRpcProvider(cfg.RPC_URLS[0]);
+    readWall = new ethers.Contract(cfg.CONTRACT_ADDRESS, WALL_ABI, provider);
+    const count = Number(await readWall.postCount());
+    posts = count ? await readWall.getPosts(0, Math.min(count, 100)) : [];
+    posts = posts.map(p => ({ id: Number(p.id), author: p.author, handle: p.handle, text: p.text, timestamp: Number(p.timestamp), cheers: Number(p.cheers) }));
+    render();
+  }catch(e){ toast("Could not load the wall. Check your connection and try again."); console.error(e); }
+}
+
+async function connect(){
+  try{
+    if (!window.ethereum){ toast("No wallet found. Open this page inside the Binance Wallet app browser."); return; }
+    const provider = new ethers.BrowserProvider(window.ethereum);
+    const accounts = await provider.send("eth_requestAccounts", []);
+    account = accounts[0];
+    const net = await provider.getNetwork();
+    if (Number(net.chainId) !== 56){
+      try{ await window.ethereum.request({ method: "wallet_switchEthereumChain", params: [{ chainId: "0x38" }] }); }
+      catch(e){ toast("Please switch your wallet to BNB Chain (56)."); return; }
+    }
+    signer = await provider.getSigner();
+    wall = new ethers.Contract(cfg.CONTRACT_ADDRESS, WALL_ABI, signer);
+    const reg = new ethers.Contract(REGISTRY, REG_ABI, provider);
+    isHolder = Number(await reg.balanceOf(account)) > 0;
+    myHandle = isHolder ? await reg.handleOf(account) : "";
+    if (DEPLOYED){
+      const day = Math.floor(Date.now()/1000 / 86400);
+      postedToday = Number(await wall.lastPostDay(account)) === day;
+      const count = Number(await readWall.postCount());
+      myCheered = new Set();
+      for (let i = 0; i < count; i++) if (await wall.hasCheered(i, account)) myCheered.add(i);
+    }
+    $("connectBtn").textContent = (myHandle ? myHandle + ".ai" : shortAddr(account));
+    toast(isHolder ? "Connected as " + myHandle + ".ai" : "Connected — this wallet has no Agent ID yet.");
+    render();
+  }catch(e){ toast("Could not connect wallet."); console.error(e); }
+}
+
+async function doPost(){
+  const text = $("postText").value.trim();
+  if (text.length < 1 || text.length > 140 || !wall) return;
+  $("postBtn").disabled = true;
+  try{
+    const tx = await wall.post(text);
+    toast("Posting… waiting for confirmation.");
+    await tx.wait();
+    toast("Your line is on the wall.");
+    $("postText").value = "";
+    await loadWall();
+    postedToday = true; render();
+  }catch(e){ toast("Post failed — " + (e.reason || e.message || "try again")); console.error(e); render(); }
+}
+async function doCheer(id){
+  if (!wall) return;
+  try{
+    const tx = await wall.cheer(id);
+    toast("Cheering…");
+    await tx.wait();
+    myCheered.add(Number(id));
+    await loadWall();
+  }catch(e){ toast("Cheer failed — " + (e.reason || e.message || "try again")); console.error(e); }
+}
+
+$("connectBtn").addEventListener("click", connect);
+$("postBtn").addEventListener("click", doPost);
+$("postText").addEventListener("input", updateCompose);
+$("sortNew").addEventListener("click", () => { sortMode = "new"; $("sortNew").classList.add("on"); $("sortTop").classList.remove("on"); render(); });
+$("sortTop").addEventListener("click", () => { sortMode = "top"; $("sortTop").classList.add("on"); $("sortNew").classList.remove("on"); render(); });
+feedEl.addEventListener("click", (e) => { const b = e.target.closest("[data-cheer]"); if (b) doCheer(Number(b.dataset.cheer)); });
+boardEl.addEventListener("click", (e) => { const b = e.target.closest("[data-cheer]"); if (b) doCheer(Number(b.dataset.cheer)); });
+
+if (!DEPLOYED){
+  const b = $("deployBanner"); b.hidden = false;
+  b.innerHTML = "<b>Preview mode.</b> The Agent Wall contract is not deployed yet, so the posts below are samples to show the design. Once deployed, this page reads the live wall from BNB Chain.";
+  $("contractLine").textContent = "Contract: not deployed yet — deploy with scripts/deploy.js, then paste the address into frontend/config.js.";
+} else {
+  $("contractLine").textContent = "Contract: " + cfg.CONTRACT_ADDRESS + " (BNB Chain, chain 56) — view on BscScan: https://bscscan.com/address/" + cfg.CONTRACT_ADDRESS;
+}
+if (typeof ethers === "undefined"){ toast("Could not load the wallet library. Check your connection and reload."); }
+loadWall();
+})();
+</script>
+</body>
+</html>
